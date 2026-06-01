@@ -1,0 +1,192 @@
+PSEUDOCODE FOR admin.py
+=======================
+
+MAIN PROGRAM
+------------
+
+1. Import json and urllib.request modules
+
+2. Attempt to open "locations.txt" for reading
+   If the file exists and contains valid JSON:
+       Read the contents and parse the JSON into a list called data
+   If the file does not exist OR does not contain valid JSON:
+       Set data to an empty list
+
+3. Print welcome message: "Welcome to the Weather App Admin Program."
+
+4. BEGIN endless loop:
+       Print menu: "Choose [a]dd, [l]ist, [s]earch, [v]iew, [d]elete or [q]uit."
+       Prompt user for input and convert to lowercase, store in choice
+
+       IF choice equals "a":
+           CALL add location routine (see Point 3 below)
+
+       ELSE IF choice equals "l":
+           CALL list locations routine (see Point 4 below)
+
+       ELSE IF choice equals "s":
+           CALL search locations routine (see Point 5 below)
+
+       ELSE IF choice equals "v":
+           CALL view location routine (see Point 6 below)
+
+       ELSE IF choice equals "d":
+           CALL delete location routine (see Point 7 below)
+
+       ELSE IF choice equals "q":
+           Print "Goodbye from <Name> (<Student Number>)."
+           Exit the program (break out of loop)
+
+       ELSE:
+           Print "Invalid choice."
+
+   END endless loop
+
+
+ADD LOCATION (choice "a")
+--------------------------
+   Call input_something("Enter city/town name: ") to get the city name
+   Build the OpenWeather Geocoding API URL using the city name and API key
+   Make an HTTP request to the Geocoding API
+   Parse the JSON response into a list of results
+
+   IF the results list is empty:
+       Print "No results found."
+       Return to main menu
+
+   Limit results to the first 4 entries
+   Build a list of formatted options using format_location() for each result
+   Call select_option() with the prompt and formatted options list
+       The returned value is the index of the selected location
+
+   Get the chosen location dictionary from the results
+   Extract name, country, lat, lon, and state (if present) from the dictionary
+   Append the chosen location data as a dictionary to data
+   Call save_data(data) to write updated data to file
+   Print "Location added."
+
+
+LIST LOCATIONS (choice "l")
+----------------------------
+   IF data is empty:
+       Print "No saved locations."
+       Return to main menu
+
+   FOR each location in data, with a counter starting at 1:
+       Print the counter and the result of format_location(location)
+   END FOR
+
+
+SEARCH LOCATIONS (choice "s")
+-------------------------------
+   Call input_something("Enter search term: ") to get the search term
+   Convert search term to lowercase
+
+   Set found_any to False
+   FOR each location in data, with a counter starting at 1:
+       IF search term appears in the location's name (lowercase)
+          OR search term appears in the location's country (lowercase)
+          OR (location has a state) AND search term appears in state (lowercase):
+               Print the counter and format_location(location)
+               Set found_any to True
+   END FOR
+
+   IF found_any is False:
+       Print "No matching locations found."
+
+
+VIEW LOCATION (choice "v")
+---------------------------
+   IF data is empty:
+       Print "No saved locations."
+       Return to main menu
+
+   Build a list of formatted location strings using format_location()
+   Call select_option("Select a location to view: ", options list)
+       The returned value is the index of the selected location
+
+   Get the chosen location dictionary from data
+   Print the location name, state (if present), country, latitude, longitude
+
+
+DELETE LOCATION (choice "d")
+-----------------------------
+   IF data is empty:
+       Print "No saved locations."
+       Return to main menu
+
+   Build a list of formatted location strings using format_location()
+   Call select_option("Select a location to delete: ", options list)
+       The returned value is the index of the selected location
+
+   Remove the location at that index from data
+   Call save_data(data) to write updated data to file
+   Print "Location deleted."
+
+
+FUNCTIONS
+---------
+
+FUNCTION input_something(prompt)
+    Purpose: Repeatedly prompt the user until they enter something other than whitespace.
+    Parameters:
+        prompt - a string to display when asking for input
+    Returns:
+        A non-empty, non-whitespace string entered by the user
+
+    BEGIN endless loop:
+        Display prompt and read user input, store in value
+        IF value stripped of whitespace is NOT empty:
+            RETURN value
+        ELSE:
+            Print "Please enter something."
+    END loop
+
+
+FUNCTION format_location(location)
+    Purpose: Build a display string for a location showing name, state (if any), and country.
+    Parameters:
+        location - a dictionary with keys: name, country, and optionally state
+    Returns:
+        A formatted string, e.g. "Melbourne, Victoria, AU" or "Paris, FR"
+
+    Set result to location["name"]
+    IF "state" key exists in location AND state value is not empty:
+        Append ", " and the state value to result
+    Append ", " and location["country"] to result
+    RETURN result
+
+
+FUNCTION select_option(prompt, options)
+    Purpose: Display a numbered list of options and prompt until a valid number is entered.
+    Parameters:
+        prompt  - a string to display as the selection prompt
+        options - a list of strings to display as choices
+    Returns:
+        The zero-based integer index of the option the user selected
+
+    FOR each option in options, with counter starting at 1:
+        Print the counter and the option text
+    END FOR
+
+    BEGIN endless loop:
+        Display prompt and read user input
+        Attempt to convert input to an integer, store in choice_num
+        IF conversion succeeds AND choice_num is between 1 and len(options) inclusive:
+            RETURN choice_num minus 1   (convert to zero-based index)
+        ELSE:
+            Print "Invalid choice. Please enter a number between 1 and <len(options)>."
+    END loop
+
+
+FUNCTION save_data(data)
+    Purpose: Write the current list of locations to "locations.txt" in JSON format.
+    Parameters:
+        data - a list of location dictionaries to save
+    Returns:
+        Nothing (writes to file as a side effect)
+
+    Open "locations.txt" in write mode
+    Convert data to a formatted JSON string (with indentation)
+    Write the JSON string to the file
+    Close the file
