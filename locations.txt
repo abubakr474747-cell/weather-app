@@ -1,0 +1,16 @@
+[
+    {
+        "name": "Melbourne",
+        "country": "AU",
+        "lat": -37.8136,
+        "lon": 144.9631,
+        "state": "Victoria"
+    },
+    {
+        "name": "Sydney",
+        "country": "AU",
+        "lat": -33.8688,
+        "lon": 151.2093,
+        "state": "New South Wales"
+    }
+]
