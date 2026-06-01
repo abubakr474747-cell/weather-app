@@ -115,6 +115,11 @@ class ProgramGUI:
                 'Please add locations using admin.py first.'
             )
 
+                # Disable navigation buttons if only one location
+        if len(self.locations) <= 1:
+            self.btn_previous.config(state=tkinter.DISABLED)
+            self.btn_next.config(state=tkinter.DISABLED)
+
         self.window.mainloop()
 
 
